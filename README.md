@@ -23,3 +23,33 @@ java -cp "target/classes;..\maven-cache\org\aspectj\aspectjrt\1.9.6\aspectjrt-1.
 ```
 
 Les exemples `@Around` ciblent des méthodes différentes des conseils `@Before`/`@After`, afin d’éviter le chevauchement circulaire signalé pendant le cours.
+
+## Modèle de réseau de neurones
+
+Le paquet `org.sid.neural` applique Strategy et Adapter aux fonctions d’activation, State au cycle de vie, Observer aux notifications du tableau de bord et Builder/Factory pour simplifier la création. `NeuralLoggingAspect` et `NeuralSecurityAspect` ajoutent la journalisation et le contrôle d’accès par rôle.
+
+```powershell
+mvn "-Dmaven.repo.local=../maven-cache" clean compile
+java -cp "target/classes;..\maven-cache\org\aspectj\aspectjrt\1.9.6\aspectjrt-1.9.6.jar" org.sid.neural.NeuralNetworkApplication
+java -cp "target/classes;..\maven-cache\org\aspectj\aspectjrt\1.9.6\aspectjrt-1.9.6.jar" org.sid.neural.NeuralNetworkApplication fit
+java -cp "target/classes;..\maven-cache\org\aspectj\aspectjrt\1.9.6\aspectjrt-1.9.6.jar" org.sid.neural.NeuralNetworkApplication unauthenticated
+```
+
+Le compte de démonstration est `demo` avec le mot de passe local `glsid` et le rôle `USER`. Les poids fixes de `0.5` servent à rendre l’exemple reproductible. Le sujet cite trois états mais mentionne aussi `fit()` qui bascule vers « exécution »; le modèle garde cet état supplémentaire distinct, et `predict()` reste réservé à `Trained`.
+
+## Spring AOP
+
+Le sous-projet `spring-aop-demo` reprend la partie 3 : un bean métier exposé par interface, un proxy dynamique créé au démarrage du contexte Spring, un aspect `@Before` activable par profil, puis une journalisation sélective par `@Log` et une autorisation par rôles via `@SecuredByAspect`. Il possède son propre `pom.xml` et utilise Spring AOP à l’exécution; le plugin AspectJ du projet principal n’intervient pas dans sa compilation.
+
+```powershell
+Push-Location spring-aop-demo
+mvn "-Dmaven.repo.local=../../maven-cache" clean compile
+Pop-Location
+.\run-spring.ps1 before
+.\run-spring.ps1 annotation user
+.\run-spring.ps1 annotation admin
+```
+
+Le profil `annotation` est utilisé par défaut. L’utilisateur de démonstration `root` possède le mot de passe `1234`; le rôle `user` peut exécuter `process`, tandis que `compute` exige `admin`. Ces valeurs servent seulement à montrer l’interception et ne constituent pas un système d’authentification de production.
+
+Le script construit son classpath à partir des dépendances déjà téléchargées dans `../maven-cache` et affiche si l’objet métier reçu est bien un proxy Spring.
