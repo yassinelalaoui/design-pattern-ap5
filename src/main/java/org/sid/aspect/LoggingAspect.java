@@ -6,7 +6,9 @@ import java.util.logging.FileHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
+import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.After;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
@@ -28,6 +30,15 @@ public class LoggingAspect {
 
     @Pointcut("execution(* org.sid.metier..*(..))")
     public void allBusinessMethods() {
+    }
+
+    @Pointcut("initialization(org.sid.metier.BankServiceImpl.new(..))")
+    public void bankServiceInitialization() {
+    }
+
+    @After("bankServiceInitialization()")
+    public void logBankServiceInitialization(JoinPoint joinPoint) {
+        LOGGER.info(() -> "Initialisation terminée : " + joinPoint.getSignature());
     }
 
     @Around("allBusinessMethods()")

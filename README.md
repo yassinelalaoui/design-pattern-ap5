@@ -13,6 +13,8 @@ L’application bancaire `org.sid.Application` reprend l’exemple de la partie 
 
 Pour cette démonstration locale, les identifiants sont `admin` et `1234`. Ils sont codés en dur uniquement pour reproduire le cours; ce mécanisme n’est pas une authentification adaptée à un vrai service.
 
+`CallSiteAspect` complète l’exemple en distinguant l’événement `call` (au site d’appel, avec le contexte de l’appelant) de `execution` (dans la méthode métier). La création de `BankServiceImpl` est également journalisée après son initialisation; un conseil autour ne peut pas empêcher la construction déjà engagée.
+
 L’application `org.sid.Application` conserve aussi les deux écritures d’aspect sur `main` : syntaxe native AspectJ et annotations `@Aspect`, `@Pointcut`, `@Before`, `@After`. Les exemples isolés sous `org.sid.around` montrent le rôle de `proceed()` : sans cet appel, la méthode interceptée est court-circuitée; avec lui, elle s’exécute entre les traitements avant et après.
 
 ```powershell
